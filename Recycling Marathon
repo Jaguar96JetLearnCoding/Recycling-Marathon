@@ -1,0 +1,58 @@
+import pygame
+pygame.init()
+WIDTH=1000
+HEIGHT=800
+TITLE="Recycling Marathon"
+screen=pygame.display.set_mode((WIDTH,HEIGHT))
+pygame.display.set_caption(TITLE)
+environmental_img=pygame.image.load("Environmental_img.png")
+bin=pygame.image.load("bin.png")
+crate=pygame.image.load("crate.png")
+pencil=pygame.image.load("pencil.png")
+plastic_bag=pygame.image.load("plastic bag.png")
+class Bin(pygame.sprite.Sprite):
+    def __init__(self,image,x,y):
+        super().__init__()
+        self.image=image
+        self.image=pygame.transform.scale(self.image,(80,160))
+        self.rect=self.image.get_rect()
+        self.rect.x=x 
+        self.rect.y=y
+bin=Bin(bin,10,10)
+bingroup=pygame.sprite.Group()
+bingroup.add(bin)
+class Recyclable(pygame.sprite.Sprite):
+    def __init__(self,image,x,y):
+        super().__init__()
+        self.image=image
+        self.image=pygame.transform.scale(self.image,(80,80))
+        self.rect=self.image.get_rect()
+        self.rect.x=x
+        self.rect.y=y
+crate=Recyclable(crate,210,50)
+recyclablegroup=pygame.sprite.Group()
+recyclablegroup.add(crate)
+pencil=Recyclable(pencil,460,50)
+recyclablegroup.add(pencil)
+class Non_Recyclable(pygame.sprite.Sprite):
+    def __init__(self,image,x,y):
+        super().__init__()
+        self.image=image
+        self.image=pygame.transform.scale(self.image,(80,80))
+        self.rect=self.image.get_rect()
+        self.rect.x=x
+        self.rect.y=y
+non_recyclablegroup=pygame.sprite.Group()
+for i in range(20):
+    plasticbag=Non_Recyclable(plastic_bag,710,50)
+    non_recyclablegroup.add(plasticbag)
+run=True
+while run==True:
+    screen.blit(environmental_img,(0,0))
+    bingroup.draw(screen)
+    recyclablegroup.draw(screen)
+    non_recyclablegroup.draw(screen)
+    for event in pygame.event.get():
+        if event.type==pygame.QUIT:
+            run=False
+    pygame.display.update()

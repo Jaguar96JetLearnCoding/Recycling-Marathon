@@ -1,4 +1,5 @@
 import pygame
+import random
 pygame.init()
 WIDTH=1000
 HEIGHT=800
@@ -6,53 +7,104 @@ TITLE="Recycling Marathon"
 screen=pygame.display.set_mode((WIDTH,HEIGHT))
 pygame.display.set_caption(TITLE)
 environmental_img=pygame.image.load("Environmental_img.png")
-bin=pygame.image.load("bin.png")
-crate=pygame.image.load("crate.png")
-pencil=pygame.image.load("pencil.png")
-plastic_bag=pygame.image.load("plastic bag.png")
+bin_img=pygame.image.load("bin.png")
+crate_img=pygame.image.load("crate.png")
+pencil_img=pygame.image.load("pencil.png")
+plastic_bag_img=pygame.image.load("plastic bag.png")
+font=pygame.font.SysFont("Impact",50)
+score=0
 class Bin(pygame.sprite.Sprite):
     def __init__(self,image,x,y):
         super().__init__()
         self.image=image
         self.image=pygame.transform.scale(self.image,(80,160))
         self.rect=self.image.get_rect()
-        self.rect.x=x 
+        self.rect.x=x
         self.rect.y=y
-bin=Bin(bin,10,10)
-bingroup=pygame.sprite.Group()
-bingroup.add(bin)
 class Recyclable(pygame.sprite.Sprite):
     def __init__(self,image,x,y):
         super().__init__()
         self.image=image
         self.image=pygame.transform.scale(self.image,(80,80))
         self.rect=self.image.get_rect()
-        self.rect.x=x
-        self.rect.y=y
-crate=Recyclable(crate,210,50)
-recyclablegroup=pygame.sprite.Group()
-recyclablegroup.add(crate)
-pencil=Recyclable(pencil,460,50)
-recyclablegroup.add(pencil)
+        self.rect.x=random.randint(81,920)
+        self.rect.y=random.randint(161,720)
 class Non_Recyclable(pygame.sprite.Sprite):
     def __init__(self,image,x,y):
         super().__init__()
         self.image=image
         self.image=pygame.transform.scale(self.image,(80,80))
         self.rect=self.image.get_rect()
-        self.rect.x=x
-        self.rect.y=y
+        self.rect.x=random.randint(81,920)
+        self.rect.y=random.randint(161,720)
 non_recyclablegroup=pygame.sprite.Group()
-for i in range(20):
-    plasticbag=Non_Recyclable(plastic_bag,710,50)
-    non_recyclablegroup.add(plasticbag)
+recyclablegroup=pygame.sprite.Group()
+bingroup=pygame.sprite.Group()
+all_sprites=pygame.sprite.Group()
+
+def recreate_sprites():
+    global bin 
+    for i in range(10):
+        plasticbag=Non_Recyclable(plastic_bag_img,710,50)
+        non_recyclablegroup.add(plasticbag)
+        all_sprites.add(plasticbag)
+    crate=Recyclable(crate_img,210,50)
+    recyclablegroup.add(crate)
+    all_sprites.add(crate)
+    pencil=Recyclable(pencil_img,460,50)
+    recyclablegroup.add(pencil)
+    all_sprites.add(pencil)
+    bin=Bin(bin_img,10,10)
+    bingroup.add(bin)
+    all_sprites.add(bin)
+
+
+recreate_sprites()
+sprite_list=[pencil_img,crate_img]
 run=True
 while run==True:
     screen.blit(environmental_img,(0,0))
     bingroup.draw(screen)
     recyclablegroup.draw(screen)
     non_recyclablegroup.draw(screen)
+    
+    if pygame.sprite.groupcollide(bingroup,non_recyclablegroup,True,False):
+        score=0
+        pygame.display.update()
+        pygame.time.delay(1000)
+        recyclablegroup.empty()
+        non_recyclablegroup.empty()
+        recreate_sprites()
+    if pygame.sprite.groupcollide(bingroup,recyclablegroup,False,True):
+        score=score+1
+        pencil=Recyclable(random.choice(sprite_list),random.randint(0,920),random.randint(0,720))
+        recyclablegroup.add(pencil)
+        all_sprites.add(pencil)
+        
+             
     for event in pygame.event.get():
         if event.type==pygame.QUIT:
             run=False
+        if event.type==pygame.KEYDOWN:
+            if event.key==pygame.K_w:
+                bin.rect.y=bin.rect.y-20
+            if event.key==pygame.K_a:
+                bin.rect.x=bin.rect.x-20
+            if event.key==pygame.K_s:
+                bin.rect.y=bin.rect.y+20
+            if event.key==pygame.K_d:
+                bin.rect.x=bin.rect.x+20
+            
+    if bin.rect.y<0:
+       bin.rect.y=0
+    if bin.rect.x<0:
+       bin.rect.x=0
+    if bin.rect.x>920:
+       bin.rect.x=920
+    if bin.rect.y>640:
+       bin.rect.y=640       
+
+    message1=font.render("Score: "+str(score),True,"Black")
+    screen.blit(message1,(400,50))
+
     pygame.display.update()
